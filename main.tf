@@ -1,3 +1,4 @@
+#
 resource "time_static" "current" {}
 
 resource "azurerm_virtual_network" "vnet" {
