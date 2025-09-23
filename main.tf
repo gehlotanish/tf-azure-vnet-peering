@@ -25,6 +25,8 @@ resource "azurerm_subnet" "subnets" {
   service_endpoints    = lookup(each.value, "service_endpoints", [])
 }
 
+
+
 resource "azurerm_virtual_network_peering" "local_to_remote" {
   for_each = var.vnet_peerings
 
@@ -53,3 +55,17 @@ resource "azurerm_virtual_network_peering" "remote_to_local" {
   use_remote_gateways          = lookup(each.value.remote_settings, "use_remote_gateways", false)
 }
 
+
+resource "azurerm_private_dns_zone_virtual_network_link" "shared_links" {
+  provider = azurerm.shared
+  for_each = toset(var.private_dns_zone_names)
+
+  name                  = "${azurerm_virtual_network.vnet.name}-link-${each.value}"
+  resource_group_name   = var.shared_private_dns_resource_group_name
+  private_dns_zone_name = each.value
+  virtual_network_id    = azurerm_virtual_network.vnet.id
+
+  registration_enabled = var.private_dns_registration_enabled
+
+  tags = var.tags
+}
