@@ -101,3 +101,12 @@ variable "private_dns_registration_enabled" {
   type        = bool
   default     = false
 }
+
+variable "business_unit" {
+  description = "Business unit used to select hardcoded network profile (agency or transit)."
+  type        = string
+  validation {
+    condition     = contains(["agency", "transit"], var.business_unit)
+    error_message = "business_unit must be either 'agency' or 'transit'."
+  }
+}

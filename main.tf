@@ -55,6 +55,13 @@ resource "azurerm_virtual_network_peering" "remote_to_local" {
   use_remote_gateways          = lookup(each.value.remote_settings, "use_remote_gateways", false)
 }
 
+resource "azurerm_virtual_hub_connection" "vhub_connections" {
+  for_each = local.selected_bu_profile.virtual_hub_connections
+
+  name                      = "${azurerm_virtual_network.vnet.name}-${each.key}"
+  virtual_hub_id            = each.value
+  remote_virtual_network_id = azurerm_virtual_network.vnet.id
+}
 
 resource "azurerm_private_dns_zone_virtual_network_link" "shared_links" {
   provider = azurerm.shared
@@ -69,3 +76,36 @@ resource "azurerm_private_dns_zone_virtual_network_link" "shared_links" {
 
   tags = var.tags
 }
+
+resource "azurerm_network_watcher" "eams_prod" {
+  name                = local.selected_bu_profile.flow_log.network_watcher_name
+  location            = data.azurerm_resource_group.network_watcher_rg.location
+  resource_group_name = data.azurerm_resource_group.network_watcher_rg.name
+  tags                = var.tags
+}
+
+resource "azurerm_network_watcher_flow_log" "vnet_flow_log" {
+  network_watcher_name = azurerm_network_watcher.eams_prod.name
+  resource_group_name  = data.azurerm_resource_group.network_watcher_rg.name
+  name                 = "vnet-flowlogs-${var.business_unit}-${azurerm_virtual_network.vnet.name}"
+
+  target_resource_id = azurerm_virtual_network.vnet.id
+  storage_account_id = local.selected_bu_profile.flow_log.storage_account_id
+  enabled            = true
+
+  retention_policy {
+    enabled = true
+    days    = local.selected_bu_profile.flow_log.retention_days
+  }
+
+  traffic_analytics {
+    enabled               = true
+    workspace_id          = local.selected_bu_profile.flow_log.workspace_id
+    workspace_region      = local.selected_bu_profile.flow_log.workspace_region
+    workspace_resource_id = local.selected_bu_profile.flow_log.workspace_resource_id
+    interval_in_minutes   = local.selected_bu_profile.flow_log.traffic_analytics_interval_m
+  }
+
+  tags = var.tags
+}
+

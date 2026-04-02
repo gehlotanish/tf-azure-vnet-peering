@@ -22,6 +22,7 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_business_unit"></a> [business\_unit](#input\_business\_unit) | Business unit used to select hardcoded network profile (agency or transit). | `string` | n/a | yes |
 | <a name="input_dns_servers"></a> [dns\_servers](#input\_dns\_servers) | List of DNS servers | `list(string)` | `[]` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region where the resources will be created | `string` | n/a | yes |
 | <a name="input_private_dns_registration_enabled"></a> [private\_dns\_registration\_enabled](#input\_private\_dns\_registration\_enabled) | Whether auto-registration is enabled for the VNet link | `bool` | `false` | no |
